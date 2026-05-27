@@ -1,7 +1,7 @@
 # Relatório Técnico — Verificador de Similaridade de Textos com Hash e AVL
 
 **Disciplina:** Estrutura de Dados II  
-**Professor:** Joaquim Filho
+**Professor:** Joaquim Filho  
 **Semestre:** 2025/2
 
 **Integrantes:**
@@ -154,38 +154,71 @@ função inserir(nó, chave, resultado):
 
 ### 4.1 Testes Realizados
 
-O sistema foi testado com conjuntos de 10 e 20 documentos, variando os temas (computação, esportes, culinária, inteligência artificial) para gerar diferentes graus de similaridade.
+O sistema foi testado com um conjunto de 6 documentos abordando temas variados (estruturas de dados, árvores AVL, tabelas hash, complexidade de algoritmos, futebol e culinária) para gerar diferentes graus de similaridade.
 
 | Conjunto | Documentos | Pares | Tempo (ms) |
 |----------|-----------|-------|------------|
-| 10 docs  | 10        | 45    | ~60-120    |
-| 20 docs  | 20        | 190   | ~30-50     |
+| 6 docs   | 6         | 15    | 55         |
 
 O tempo de execução é dominado pela leitura de arquivos e pelo pré-processamento textual. O cálculo de similaridade e a inserção na AVL são operações rápidas em comparação.
 
 ### 4.2 Comparação das Funções de Hash
 
-Para o conjunto de 10 documentos (vocabulário total de aproximadamente 150-200 palavras únicas por documento), a distribuição de colisões foi analisada:
+Para o conjunto de 6 documentos, a distribuição de colisões foi analisada detalhadamente para cada documento, comparando as duas funções de hash implementadas:
 
-| Função Hash     | Colisões Totais (média por doc) | Distribuição |
-|-----------------|-------------------------------|--------------|
-| Multiplicativo  | ~15-25                        | Boa dispersão, poucos clusters |
-| Polinomial      | ~18-30                        | Dispersão similar, ligeiramente mais colisões |
+#### Tabela de Colisões por Documento
 
-A função **hash multiplicativa** apresentou desempenho ligeiramente superior para o conjunto de dados utilizado, com distribuição mais uniforme entre os buckets. Isso se deve ao fator 31 que, combinado com o tamanho primo da tabela (257), produz boa aleatorização dos índices. A função polinomial com base 53 também apresentou boa distribuição, mas com tendência a gerar mais colisões em palavras curtas (2-3 caracteres), que são comuns no português.
+| Documento | Palavras Únicas | Colisões (Multiplicativo) | Colisões (Polinomial) |
+|-----------|----------------|--------------------------|----------------------|
+| doc1.txt  | 46             | 9                        | 7                    |
+| doc2.txt  | 49             | 15                       | 4                    |
+| doc3.txt  | 52             | 14                       | 7                    |
+| doc4.txt  | 44             | 15                       | 4                    |
+| doc5.txt  | 45             | 10                       | 3                    |
+| doc6.txt  | 52             | 5                        | 3                    |
+| **Total** | **288**        | **68**                   | **28**               |
+
+#### Distribuição de Buckets por Documento (Hash Multiplicativo)
+
+| Documento | Buckets Vazios | Buckets com 1 | Buckets com 2 | Buckets com 3+ | Maior Bucket |
+|-----------|---------------|---------------|---------------|----------------|--------------|
+| doc1.txt  | 214           | 40            | 3             | 0              | 2            |
+| doc2.txt  | 213           | 39            | 5             | 0              | 2            |
+| doc3.txt  | 209           | 44            | 4             | 0              | 2            |
+| doc4.txt  | 215           | 40            | 2             | 0              | 2            |
+| doc5.txt  | 217           | 35            | 5             | 0              | 2            |
+| doc6.txt  | 208           | 46            | 3             | 0              | 2            |
+
+#### Distribuição de Buckets por Documento (Hash Polinomial)
+
+| Documento | Buckets Vazios | Buckets com 1 | Buckets com 2 | Buckets com 3+ | Maior Bucket |
+|-----------|---------------|---------------|---------------|----------------|--------------|
+| doc1.txt  | 218           | 32            | 7             | 0              | 2            |
+| doc2.txt  | 212           | 41            | 4             | 0              | 2            |
+| doc3.txt  | 212           | 39            | 5             | 1              | 3            |
+| doc4.txt  | 217           | 36            | 4             | 0              | 2            |
+| doc5.txt  | 215           | 39            | 3             | 0              | 2            |
+| doc6.txt  | 208           | 46            | 3             | 0              | 2            |
+
+#### Discussão
+
+Surpreendentemente, a função **hash polinomial** (base 53) apresentou desempenho superior neste conjunto de dados, com apenas 28 colisões totais contra 68 da multiplicativa. Isso se deve ao fato de que palavras em português frequentemente compartilham prefixos comuns (como "estrut-", "comput-", "algorit-"), e a função multiplicativa com fator 31 acumula os caracteres da esquerda para a direita, fazendo com que prefixos iguais gerem valores intermediários similares. A função polinomial, por utilizar potências crescentes da base 53, distribui melhor o peso entre todos os caracteres da palavra, reduzindo o efeito de prefixos compartilhados.
+
+Ambas as funções mantiveram o tamanho máximo de bucket em 2 (com exceção de um caso isolado de 3 na polinomial para doc3.txt), indicando que nenhuma das duas gera clusters problemáticos para o vocabulário utilizado. A tabela de capacidade 257 (primo) é adequada para o volume de ~45-52 palavras únicas por documento, mantendo um fator de carga baixo (~0.18).
 
 ### 4.3 Rotações na AVL
 
-Para a inserção de 45 pares (10 documentos):
+Para a inserção de 15 pares (6 documentos):
 
 | Tipo de Rotação | Quantidade |
 |-----------------|-----------|
-| Simples Direita (RSD) | 4 |
-| Simples Esquerda (RSE) | 0 |
-| Dupla Direita (RDD) | 5 |
-| Dupla Esquerda (RDE) | 2 |
+| Simples Direita (RSD) | 1 |
+| Simples Esquerda (RSE) | 1 |
+| Dupla Direita-Esquerda (RDD) | 0 |
+| Dupla Esquerda-Direita (RDE) | 3 |
+| **Total** | **5** |
 
-A predominância de rotações à direita e duplas indica que os valores de similaridade foram inseridos em ordem predominantemente decrescente (muitos pares com similaridade 0 inseridos primeiro, seguidos de valores maiores). Isso gera desbalanceamento à esquerda, exigindo rotações à direita para reequilibrar. A ausência de rotações simples à esquerda confirma que não houve sequências longas de inserções em ordem crescente.
+A predominância de rotações duplas esquerda-direita (RDE = 3) indica que durante a inserção houve vários casos do tipo LR — ou seja, um nó ficou desbalanceado à esquerda, mas o novo valor foi inserido na subárvore direita do filho esquerdo. Isso ocorre porque os valores de similaridade não seguem uma ordem monotônica: valores próximos de zero são intercalados com valores intermediários, criando padrões de inserção em "zigue-zague" que exigem rotações duplas para reequilibrar. A presença equilibrada de uma rotação simples à direita e uma à esquerda confirma que não houve tendência forte de inserção em ordem crescente ou decrescente.
 
 ### 4.4 Comparação AVL vs Lista Ordenada
 
@@ -193,10 +226,10 @@ A predominância de rotações à direita e duplas indica que os valores de simi
 |----------|---------|-------------------|
 | Inserção | O(log n) | O(n) |
 | Busca por valor | O(log n) | O(log n) com busca binária |
-| Busca por faixa | O(log n + k) | O(log n + k) |
+| Busca por faixa (≥ limiar) | O(log n + k) | O(log n + k) |
 | Travessia ordenada | O(n) | O(n) |
 
-Para 45 pares, a diferença é negligível. Porém, para conjuntos maiores (ex: 100 documentos = 4950 pares), a AVL oferece vantagem significativa na inserção, mantendo O(log n) contra O(n) da lista ordenada com inserção posicional.
+Para 15 pares, a diferença prática é negligível. Porém, para conjuntos maiores (ex: 100 documentos = 4950 pares), a AVL oferece vantagem significativa na inserção, mantendo O(log n) contra O(n) da lista ordenada com inserção posicional.
 
 ---
 
@@ -204,17 +237,17 @@ Para 45 pares, a diferença é negligível. Porém, para conjuntos maiores (ex: 
 
 ### 5.1 Pares com Maior Similaridade
 
-Para o conjunto de 10 documentos de teste:
+Para o conjunto de 6 documentos de teste:
 
 | Par | Similaridade | Observação |
 |-----|-------------|------------|
-| doc1.txt ↔ doc2.txt | 0.4229 | Ambos sobre estruturas de dados |
-| doc2.txt ↔ doc4.txt | 0.2156 | Computação e estruturas |
-| doc1.txt ↔ doc4.txt | 0.2067 | Estruturas e computação |
-| doc2.txt ↔ doc7.txt | 0.1831 | Estruturas de dados e AVL |
-| doc1.txt ↔ doc6.txt | 0.1540 | Estruturas e tabelas hash |
+| doc1.txt ↔ doc2.txt | 0.1864 | Ambos sobre estruturas de dados (geral e árvores) |
+| doc3.txt ↔ doc4.txt | 0.1732 | Tabelas hash e complexidade de algoritmos |
+| doc2.txt ↔ doc4.txt | 0.1337 | Árvores AVL e complexidade (termos em comum: "estrutura", "busca") |
+| doc2.txt ↔ doc6.txt | 0.1297 | Árvores e culinária (baixa, mas não zero por palavras genéricas) |
+| doc1.txt ↔ doc4.txt | 0.1231 | Estruturas de dados e complexidade |
 
-Os resultados são coerentes: documentos sobre temas relacionados (estruturas de dados, computação, hash, AVL) apresentam maior similaridade entre si, enquanto documentos sobre temas distintos (esportes, culinária) apresentam similaridade próxima de zero.
+Os pares com similaridade zero são coerentes: doc5 (futebol) não compartilha vocabulário técnico com doc1 (estruturas de dados), doc3 (tabelas hash) ou doc4 (complexidade). Da mesma forma, doc4 (complexidade) e doc6 (culinária) não possuem termos em comum após a remoção de stop words.
 
 ### 5.2 Impacto de Substituir a AVL por uma Heap
 

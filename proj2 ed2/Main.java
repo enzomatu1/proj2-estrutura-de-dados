@@ -169,14 +169,49 @@ public class Main {
 
 
         /* ANALISE DAS TABELAS HASH DOS DOCUMENTOS
-        System.out.println("Tabela Hash por Documento:");
+        System.out.println("\n=== ANÁLISE DE DISTRIBUIÇÃO DAS FUNÇÕES HASH ===\n");
+        
+        int totalColisaoMulti = 0;
+        int totalColisaoPoli = 0;
+        int totalBucketsVaziosMulti = 0;
+        int totalBucketsVaziosPoli = 0;
+        int totalElementos = 0;
+
         for (Documento doc : documentos) {
-            HashTable hashTable = doc.getTabelaPalavras();  // método para obter a hashTable do documento
-            System.out.println("Documento: " + doc.getNome());
-            System.out.println("Tamanho da tabela: " + hashTable.getTamanho());
-            System.out.println("Colisões totais: " + hashTable.getColisaoCount());
-            System.out.println("-----------------------------");
+            HashTable htMulti = doc.getTabelaPalavras(); // tipoHash 1 (multiplicativo)
+            String nomeBase = new File(doc.getNome()).getName();
+            
+            // Criar tabela com hash polinomial para comparação
+            HashTable htPoli = new HashTable(257, 2);
+            for (int i = 0; i < htMulti.getCapacidade(); i++) {
+                HashNode atual = htMulti.tabela[i];
+                while (atual != null) {
+                    htPoli.put(atual.chave, atual.valor);
+                    atual = atual.proximo;
+                }
+            }
+            
+            System.out.println("Documento: " + nomeBase);
+            htMulti.imprimirEstatisticas("Hash Multiplicativo (fator 31)");
+            htPoli.imprimirEstatisticas("Hash Polinomial (base 53)");
+            System.out.println("========================================");
+            
+            totalColisaoMulti += htMulti.getColisaoCount();
+            totalColisaoPoli += htPoli.getColisaoCount();
+            
+            int[] distMulti = htMulti.getDistribuicaoBuckets();
+            int[] distPoli = htPoli.getDistribuicaoBuckets();
+            for (int d : distMulti) if (d == 0) totalBucketsVaziosMulti++;
+            for (int d : distPoli) if (d == 0) totalBucketsVaziosPoli++;
+            totalElementos += htMulti.getTamanho();
         }
+        
+        System.out.println("\n=== RESUMO GERAL ===");
+        System.out.println("Total de palavras únicas (todos os docs): " + totalElementos);
+        System.out.println("Colisões totais (Multiplicativo): " + totalColisaoMulti);
+        System.out.println("Colisões totais (Polinomial): " + totalColisaoPoli);
+        System.out.println("Buckets vazios médio (Multiplicativo): " + (totalBucketsVaziosMulti / documentos.size()));
+        System.out.println("Buckets vazios médio (Polinomial): " + (totalBucketsVaziosPoli / documentos.size()));
         */
     }
 

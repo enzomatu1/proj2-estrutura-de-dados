@@ -101,6 +101,52 @@ public class HashTable {
         return tamanho;
     }
 
+    public int getCapacidade() {
+        return capacidade;
+    }
 
+    // Retorna array com a contagem de elementos em cada bucket
+    public int[] getDistribuicaoBuckets() {
+        int[] dist = new int[capacidade];
+        for (int i = 0; i < capacidade; i++) {
+            int count = 0;
+            HashNode atual = tabela[i];
+            while (atual != null) {
+                count++;
+                atual = atual.proximo;
+            }
+            dist[i] = count;
+        }
+        return dist;
+    }
+
+    // Imprime estatísticas de distribuição
+    public void imprimirEstatisticas(String label) {
+        int[] dist = getDistribuicaoBuckets();
+        int bucketsVazios = 0;
+        int bucketsCom1 = 0;
+        int bucketsCom2 = 0;
+        int bucketsCom3ouMais = 0;
+        int maxBucket = 0;
+
+        for (int d : dist) {
+            if (d == 0) bucketsVazios++;
+            else if (d == 1) bucketsCom1++;
+            else if (d == 2) bucketsCom2++;
+            else bucketsCom3ouMais++;
+            if (d > maxBucket) maxBucket = d;
+        }
+
+        System.out.println("--- " + label + " ---");
+        System.out.println("Capacidade: " + capacidade);
+        System.out.println("Elementos: " + tamanho);
+        System.out.println("Colisões totais: " + colisaoCount);
+        System.out.println("Buckets vazios: " + bucketsVazios);
+        System.out.println("Buckets com 1 elemento: " + bucketsCom1);
+        System.out.println("Buckets com 2 elementos: " + bucketsCom2);
+        System.out.println("Buckets com 3+ elementos: " + bucketsCom3ouMais);
+        System.out.println("Maior bucket: " + maxBucket);
+        System.out.println();
+    }
 }
 
